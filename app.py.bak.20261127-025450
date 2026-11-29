@@ -1,0 +1,266 @@
+import base64
+import io
+import json
+import re
+import pandas as pd
+import streamlit as st
+
+
+st.set_page_config(page_title="Data Cleaner Studio", layout="wide")
+import streamlit as st
+
+st.set_page_config(page_title="Data Cleaner", page_icon="🧹")
+
+
+def is_authenticated() -> bool:
+  return bool(getattr(st.user, "is_logged_in", False))
+
+
+# 1. Block unauthenticated visitors before any UI or uploader renders
+if not is_authenticated():
+  st.title("Sign In Required")
+  st.caption("Please sign in with your Google account to upload and clean files.")
+  st.button(
+      "Continue with Google", type="primary", on_click=st.login, width="stretch"
+  )
+  st.stop()
+
+# 2. Only logged-in users reach this point
+with st.sidebar:
+  st.write(f"**{st.user.name}**")
+  st.caption(st.user.email)
+  st.button("Sign out", on_click=st.logout, width="stretch")
+
+st.title("Data Cleaner")
+uploaded_file = st.file_uploader("Upload your dataset", type=["csv", "xlsx"])
+
+# 3. Defense-in-depth check before processing any upload
+if uploaded_file is not None and is_authenticated():
+  st.success(f"Ready to process `{uploaded_file.name}` for {st.user.email}.")
+
+
+
+st.title("Data Cleaner Studio")
+st.caption("Upload a CSV, Excel, or Parquet file, configure column rules, clean via FastAPI, and export.")
+
+
+def to_snake_case(name: str) -> str:
+    cleaned = re.sub(r"[^0-9a-zA-Z]+", "_", name.strip())
+    return re.sub(r"_+", "_", cleaned).strip("_").lower()
+
+
+with st.sidebar:
+    st.header("Global Cleaning Options")
+    normalize_columns = st.checkbox("Normalize column names (snake_case)", value=True)
+    strip_strings = st.checkbox("Trim leading/trailing spaces in text", value=True)
+    drop_duplicates = st.checkbox("Remove duplicate rows", value=True)
+    clean_numeric_strings = st.checkbox("Strip currency symbols & commas from numbers", value=True)
+    parse_dates = st.checkbox("Auto-parse date & timestamp columns", value=True)
+
+    st.divider()
+    missing_strategy = st.selectbox(
+        "Default missing values strategy",
+        options=["none", "drop_rows", "fill_median", "fill_mean", "fill_mode"],
+        index=0,
+    )
+    fill_text_value = st.text_input("Fallback value for missing text", value="Unknown")
+
+    st.divider()
+    clip_outliers_iqr = st.checkbox("Clip numeric outliers using IQR", value=False)
+    iqr_multiplier = st.slider(
+        "IQR multiplier",
+        min_value=0.5,
+        max_value=5.0,
+        value=1.5,
+        step=0.1,
+        disabled=not clip_outliers_iqr,
+    )
+
+uploaded_file = st.file_uploader(
+    "Choose a data file",
+    type=["csv", "xlsx", "xls", "parquet"],
+)
+
+column_types_payload: dict[str, str] = {}
+column_missing_payload: dict[str, dict] = {}
+
+if uploaded_file is not None:
+    st.subheader("Raw Data Preview (First 20 Rows)")
+    raw_bytes = uploaded_file.getvalue()
+    suffix = uploaded_file.name.rsplit(".", 1)[-1].lower()
+    if suffix == "csv":
+        raw_df = pd.read_csv(io.BytesIO(raw_bytes))
+    elif suffix in {"xlsx", "xls"}:
+        raw_df = pd.read_excel(io.BytesIO(raw_bytes))
+    else:
+        raw_df = pd.read_parquet(io.BytesIO(raw_bytes))
+
+    st.dataframe(raw_df.head(20), use_container_width=True)
+
+    effective_cols = [
+        to_snake_case(str(c)) if normalize_columns else str(c)
+        for c in raw_df.columns
+    ]
+
+    with st.expander("Column-Level Type & Missing Value Overrides", expanded=False):
+        st.caption(
+            "Customize data types or missing-value handling for specific columns. "
+            "Columns left on `auto` / `default` follow the global sidebar settings."
+        )
+        for raw_col, eff_col in zip(raw_df.columns, effective_cols):
+            c1, c2, c3, c4 = st.columns([2.2, 1.5, 1.8, 1.8])
+            with c1:
+                label = f"**{eff_col}**" if eff_col == str(raw_col) else f"**{eff_col}** *(was `{raw_col}`)*"
+                st.markdown(label)
+            with c2:
+                forced_type = st.selectbox(
+                    "Type",
+                    options=["auto", "numeric", "string", "datetime"],
+                    key=f"type_{eff_col}",
+                    label_visibility="collapsed",
+                )
+            with c3:
+                col_miss_strat = st.selectbox(
+                    "Missing strategy",
+                    options=["default", "none", "drop_rows", "fill_median", "fill_mean", "fill_mode", "fill_custom"],
+                    key=f"miss_{eff_col}",
+                    label_visibility="collapsed",
+                )
+            with c4:
+                custom_fill_val = st.text_input(
+                    "Custom fill value",
+                    value="",
+                    placeholder="Custom value...",
+                    disabled=(col_miss_strat != "fill_custom"),
+                    key=f"fillval_{eff_col}",
+                    label_visibility="collapsed",
+                )
+
+            if forced_type != "auto":
+                column_types_payload[eff_col] = forced_type
+            if col_miss_strat != "default":
+                column_missing_payload[eff_col] = {
+                    "strategy": col_miss_strat,
+                    "value": custom_fill_val,
+                }
+
+    if st.button("Clean Data", type="primary"):
+        with st.spinner("Cleaning data via FastAPI..."):
+            files = {
+            orig_rows, orig_cols = df.shape
+            orig_missing = int(df.isna().sum().sum())
+            no_empty = df.dropna(how='all').copy()
+            empty_rows = orig_rows - len(no_empty)
+            cleaned_df = no_empty.drop_duplicates().copy()
+            dups_removed = len(no_empty) - len(cleaned_df)
+            for col in cleaned_df.select_dtypes(include='object').columns:
+                cleaned_df[col] = cleaned_df[col].astype(str).str.strip()
+            cleaned_missing = int(cleaned_df.isna().sum().sum())
+            summary = {
+                'cleaned_rows': int(len(cleaned_df)),
+                'rows_removed': int(empty_rows + dups_removed),
+                'cleaned_columns': int(cleaned_df.shape[1]),
+                'duplicates_removed': int(dups_removed),
+                'cleaned_missing': cleaned_missing,
+                'original_missing': orig_missing,
+                'outliers_clipped': 0,
+            }
+            st.session_state['cleaned_df'] = cleaned_df
+            st.session_state['clean_summary'] = summary
+        summary = st.session_state.get('clean_summary', {
+            'cleaned_rows': int(len(df)),
+            'rows_removed': 0,
+            'cleaned_columns': int(df.shape[1]),
+            'duplicates_removed': 0,
+            'cleaned_missing': int(df.isna().sum().sum()),
+            'original_missing': int(df.isna().sum().sum()),
+            'outliers_clipped': 0,
+        })
+        'cleaned_columns': int(df.shape[1]),
+        'duplicates_removed': 0,
+        'cleaned_missing': int(df.isna().sum().sum()),
+        'original_missing': int(df.isna().sum().sum()),
+        'outliers_clipped': 0,
+    })
+    stem = st.session_state.get("source_stem", "dataset")
+
+    st.subheader("Cleaning Summary")
+    col1, col2, col3, col4, col5 = st.columns(5)
+    col1.metric("Rows", summary["cleaned_rows"], delta=f"{-summary['rows_removed']} removed")
+    col2.metric("Columns", summary["cleaned_columns"])
+    col3.metric("Duplicates Removed", summary["duplicates_removed"])
+    col4.metric(
+        "Missing Values",
+        summary["cleaned_missing"],
+        delta=summary["cleaned_missing"] - summary["original_missing"],
+    )
+    col5.metric("Outliers Clipped", summary["outliers_clipped"])
+
+    if audit_log:
+        st.subheader("Cleaning Audit Log")
+        audit_df = pd.DataFrame(audit_log)
+        st.dataframe(audit_df, use_container_width=True, hide_index=True)
+
+        audit_json_bytes = json.dumps(audit_log, indent=2).encode("utf-8")
+        st.download_button(
+            label="Download Audit Log (.json)",
+            data=audit_json_bytes,
+            file_name=f"audit_log_{stem}.json",
+            mime="application/json",
+        )
+
+    st.subheader("Cleaned Data Preview")
+    cleaned_df = pd.DataFrame(result["preview_rows"])
+    st.dataframe(cleaned_df.head(50), use_container_width=True)
+
+    st.subheader("Download Cleaned Dataset")
+    xlsx_bytes = base64.b64decode(result["cleaned_xlsx_b64"])
+    parquet_bytes = base64.b64decode(result["cleaned_parquet_b64"])
+
+    dl_col1, dl_col2, dl_col3 = st.columns(3)
+    with dl_col1:
+        st.download_button(
+            label="Download CSV (.csv)",
+            data=result["cleaned_csv"].encode("utf-8"),
+            file_name=f"cleaned_{stem}.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+    with dl_col2:
+        st.download_button(
+            label="Download Excel (.xlsx)",
+            data=xlsx_bytes,
+            file_name=f"cleaned_{stem}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            use_container_width=True,
+        )
+    with dl_col3:
+        st.download_button(
+            label="Download Parquet (.parquet)",
+            data=parquet_bytes,
+            file_name=f"cleaned_{stem}.parquet",
+            mime="application/octet-stream",
+            use_container_width=True,
+        )
+
+
+
+# frontend.py
+import streamlit as st
+
+
+st.set_page_config(page_title="App & API Portal", page_icon="🔐")
+
+# 1. Google-only login gate
+if not st.user.is_logged_in:
+    st.title("Sign In")
+    st.caption("Only Google authentication is supported.")
+    st.button("Continue with Google", type="primary", on_click=st.login)
+    st.stop()
+
+# 2. Authenticated sidebar & logout
+with st.sidebar:
+    st.write(f"**{st.user.name}**")
+    st.caption(st.user.email)
+    st.button("Sign out", on_click=st.logout)
+

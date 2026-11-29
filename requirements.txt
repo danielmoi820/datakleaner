@@ -1,0 +1,10 @@
+streamlit
+pandas
+numpy
+openpyxl
+pyarrow
+requests
+Authlib
+fastapi
+uvicorn
+python-multipart
