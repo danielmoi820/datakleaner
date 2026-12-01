@@ -1,10 +1,10 @@
-streamlit
+streamlit[auth]
+Authlib
+httpx
 pandas
 numpy
+fastapi
+uvicorn
 openpyxl
 pyarrow
 requests
-Authlib
-fastapi
-uvicorn
-python-multipart
