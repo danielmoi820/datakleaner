@@ -4,6 +4,150 @@ import re
 import numpy as np
 import pandas as pd
 import streamlit as st
+import streamlit as st
+import streamlit.components.v1 as components
+
+st.set_page_config(page_title="DataKlean Studio", layout="wide")
+
+landing_html = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 1.5rem 1rem;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 68ch;
+      margin-bottom: 1.25rem;
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.75rem 1.35rem;
+      border-radius: 8px;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <span class="badge">DataKlean Studio</span>
+      <h1>Clean Data, Audit Margins &amp; Reconcile Paybills</h1>
+      <p class="subtitle">
+        Automated spreadsheet cleaning, product margin analysis, and two-file M-PESA Paybill
+        reconciliation built for businesses and finance teams.
+      </p>
+      <a class="btn" href="https://dataklena.onrender.com" target="_top">Open DataKlean App</a>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Data Cleaning</h2>
+        <p>Normalize headers, strip currency symbols and commas, handle missing values, remove duplicates, and export CSV, Excel, or Parquet.</p>
+      </article>
+      <article class="card">
+        <h2>Margin Auditing</h2>
+        <p>Track revenue, cost, profit, and margin percentages across items or categories to spot low-margin or loss-making lines.</p>
+      </article>
+      <article class="card">
+        <h2>Paybill Reconciliation</h2>
+        <p>Match M-PESA Paybill transactions against your master roster to flag matched, partial, or unmatched payments.</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
+"""
+
+components.html(landing_html, height=540, scrolling=False)
 
 st.set_page_config(page_title="Data Cleaner Studio", page_icon="🧹", layout="wide")
 
