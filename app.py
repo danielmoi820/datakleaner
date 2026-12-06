@@ -7,7 +7,7 @@ import streamlit as st
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="DataKlean Studio", layout="wide")
+st.set_page_config(page_title="DataKlena Studio", layout="wide")
 
 landing_html = """
 <!DOCTYPE html>
@@ -125,7 +125,7 @@ landing_html = """
         Automated spreadsheet cleaning, product margin analysis, and two-file M-PESA Paybill
         reconciliation built for businesses and finance teams.
       </p>
-      <a class="btn" href="https://dataklena.onrender.com" target="_top">Open DataKlean App</a>
+      <a class="btn" href="https://dataklena.onrender.com" target="_top">Open DataKlena App</a>
     </section>
 
     <section class="grid">
