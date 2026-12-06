@@ -119,7 +119,7 @@ landing_html = """
 <body>
   <main class="container">
     <section class="hero">
-      <span class="badge">DataKlean Studio</span>
+      <span class="badge">Dataklena Studio</span>
       <h1>Clean Data, Audit Margins &amp; Reconcile Paybills</h1>
       <p class="subtitle">
         Automated spreadsheet cleaning, product margin analysis, and two-file M-PESA Paybill
