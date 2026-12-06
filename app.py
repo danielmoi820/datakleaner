@@ -136,12 +136,12 @@ landing_html = """
       <article class="card">
         <h2>Margin Auditing</h2>
         <p>Track revenue, cost, profit, and margin percentages across items or categories to spot low-margin or loss-making lines.</p>
-       <h2>Coming Soon/h2>
+       <h1>Coming Soon </h1>
       </article>
       <article class="card">
         <h2>Paybill Reconciliation</h2>
         <p>Match M-PESA Paybill transactions against your master roster to flag matched, partial, or unmatched payments.</p>
-       <h2>Coming Soon</h2>
+       <h1>Coming Soon</h1>
       </article>
     </section>
   </main>
