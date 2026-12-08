@@ -15,6 +15,7 @@ landing_html = """
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dataklena Studio</title>
   <style>
     :root {
       --bg: #f8fafc;
@@ -86,6 +87,7 @@ landing_html = """
       font-weight: 600;
       padding: 0.75rem 1.35rem;
       border-radius: 8px;
+      transition: background-color 0.15s ease;
     }
 
     .btn:hover {
@@ -103,11 +105,33 @@ landing_html = """
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
     }
 
     .card h2 {
       font-size: 1.08rem;
-      margin-bottom: 0.4rem;
+    }
+
+    .status-soon {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .card p {
@@ -130,30 +154,32 @@ landing_html = """
 
     <section class="grid">
       <article class="card">
-        <h2>Data Cleaning</h2>
+        <div class="card-header">
+          <h2>Data Cleaning</h2>
+        </div>
         <p>Normalize headers, strip currency symbols and commas, handle missing values, remove duplicates, and export CSV, Excel, or Parquet.</p>
       </article>
+
       <article class="card">
-        <h2>Margin Auditing</h2>
+        <div class="card-header">
+          <h2>Margin Auditing</h2>
+          <span class="status-soon">Coming Soon</span>
+        </div>
         <p>Track revenue, cost, profit, and margin percentages across items or categories to spot low-margin or loss-making lines.</p>
-       <h1>Coming Soon </h1>
       </article>
+
       <article class="card">
-        <h2>Paybill Reconciliation</h2>
+        <div class="card-header">
+          <h2>Paybill Reconciliation</h2>
+          <span class="status-soon">Coming Soon</span>
+        </div>
         <p>Match M-PESA Paybill transactions against your master roster to flag matched, partial, or unmatched payments.</p>
-       <h1>Coming Soon</h1>
       </article>
     </section>
   </main>
 </body>
 </html>
 """
-
-components.html(landing_html, height=540, scrolling=False)
-
-st.set_page_config(page_title="Data Cleaner Studio", page_icon="🧹", layout="wide")
-
-
 def is_authenticated() -> bool:
     return bool(getattr(st.user, "is_logged_in", False))
 
