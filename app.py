@@ -170,17 +170,10 @@ landing_html = """
 </html>
 """
 
-if not is_authenticated():
-    components.html(landing_html, height=520, scrolling=True)
-    st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
-    st.stop()
-
-# Your logged-in app code continues here
+def is_authenticated() -> bool:
+    return bool(getattr(st, "user", None) and getattr(st.user, "is_logged_in", False))
 
 
-
-
-# 1. Show landing page + Google login button for unauthenticated visitors
 if not is_authenticated():
     components.html(landing_html, height=520, scrolling=True)
     _, center_col, _ = st.columns([1, 2, 1])
@@ -194,41 +187,71 @@ if not is_authenticated():
         st.caption("Sign in with your Google account to upload and clean files.")
     st.stop()
 
-components.html(landing_html, height=620, scrolling=True)
+# Everything below only runs when logged in
+st.title("Data Cleaner Studio")
+
+
+
+
+#if not is_authenticated():
+   # components.html(landing_html, height=520, scrolling=True)
+    #st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
+    #st.stop()
+
+# Your logged-in app code continues here
+
+
+
+
+# 1. Show landing page + Google login button for unauthenticated visitors
+#if not is_authenticated():
+ #   components.html(landing_html, height=520, scrolling=True)
+  #  _, center_col, _ = st.columns([1, 2, 1])
+   # with center_col:
+    #    st.button(
+     #       "Continue with Google",
+      #      type="primary",
+       #     on_click=st.login,
+        #    use_container_width=True,
+       # )
+       # st.caption("Sign in with your Google account to upload and clean files.")
+   # st.stop()
+
+#components.html(landing_html, height=620, scrolling=True)
 
 
 
 
 
-def is_authenticated() -> bool:
-    return bool(getattr(st.user, "is_logged_in", False))
+#def is_authenticated() -> bool:
+ #   return bool(getattr(st.user, "is_logged_in", False))
 
 
 # 1. Block unauthenticated visitors before any UI or uploader renders
-if not is_authenticated():
-    st.title("Sign In Required")
-    st.caption("Please sign in with your Google account to upload and clean files.")
-    st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
-    st.stop()
+#if not is_authenticated():
+   # st.title("Sign In Required")
+  #  st.caption("Please sign in with your Google account to upload and clean files.")
+ #   st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
+ #   st.stop()
 
 
 
 
-if not is_authenticated():
-    components.html(landing_html, height=520, scrolling=True)
-    _, center_col, _ = st.columns([1, 2, 1])
-    with center_col:
-        st.button(
-            "Continue with Google",
-            type="primary",
-            on_click=st.login,
-            use_container_width=True,
-        )
-    st.stop()
+#if not is_authenticated():
+ #   components.html(landing_html, height=520, scrolling=True)
+   # _, center_col, _ = st.columns([1, 2, 1])
+   # with center_col:
+       # st.button(
+      #      "Continue with Google",
+     #       type="primary",
+    #        on_click=st.login,
+   #         use_container_width=True,
+  #      )
+ #   st.stop()
 
 # Everything below only runs when is_authenticated() is True
-st.title("Data Cleaner Studio")
-...
+#st.title("Data Cleaner Studio")
+#...
 
 
 
