@@ -219,6 +219,27 @@ if not is_authenticated():
     st.stop()
 
 
+
+if not is_authenticated():
+    components.html(landing_html, height=520, scrolling=True)
+    _, center_col, _ = st.columns([1, 2, 1])
+    with center_col:
+        st.button(
+            "Continue with Google",
+            type="primary",
+            on_click=st.login,
+            use_container_width=True,
+        )
+    st.stop()
+
+# Everything below only runs when is_authenticated() is True
+st.title("Data Cleaner Studio")
+...
+
+
+
+
+
 def to_snake_case(name: str) -> str:
     cleaned = re.sub(r"[^0-9a-zA-Z]+", "_", name.strip())
     return re.sub(r"_+", "_", cleaned).strip("_").lower()
