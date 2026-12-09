@@ -218,7 +218,7 @@ if not is_authenticated():
     _, center_col, _ = st.columns([1, 2, 1])
     with center_col:
         st.button(
-            "Continue with Google",
+            " Data Klena Login",
             type="primary",
             on_click=st.login,
             use_container_width=True,
