@@ -9,7 +9,21 @@ import streamlit.components.v1 as components
 
 st.set_page_config(page_title="DataKlena Studio", layout="wide")
 
-landing_html = """
+import streamlit as st
+import streamlit.components.v1 as components
+
+
+def is_authenticated() -> bool:
+    """Check if the current Streamlit user is logged in."""
+    user = getattr(st, "user", None)
+    return bool(getattr(user, "is_logged_in", False))
+
+
+logged_in = is_authenticated()
+cta_label = "Open DataKlena App" if logged_in else "Sign In to DataKlena"
+cta_url = "https://dataklena.onrender.com"
+
+landing_html = f"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +31,7 @@ landing_html = """
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dataklena Studio</title>
   <style>
-    :root {
+    :root {{
       --bg: #f8fafc;
       --card: #ffffff;
       --text: #0f172a;
@@ -25,36 +39,36 @@ landing_html = """
       --accent: #0f766e;
       --accent-hover: #115e59;
       --border: #e2e8f0;
-    }
+    }}
 
-    * {
+    * {{
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-    }
+    }}
 
-    body {
+    body {{
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
       padding: 1.5rem 1rem;
-    }
+    }}
 
-    .container {
+    .container {{
       max-width: 920px;
       margin: 0 auto;
-    }
+    }}
 
-    .hero {
+    .hero {{
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 2rem;
       margin-bottom: 1.5rem;
-    }
+    }}
 
-    .badge {
+    .badge {{
       display: inline-block;
       font-size: 0.8rem;
       font-weight: 600;
@@ -64,22 +78,22 @@ landing_html = """
       padding: 0.25rem 0.7rem;
       border-radius: 999px;
       margin-bottom: 0.75rem;
-    }
+    }}
 
-    h1 {
+    h1 {{
       font-size: 2rem;
       line-height: 1.2;
       margin-bottom: 0.6rem;
-    }
+    }}
 
-    .subtitle {
+    .subtitle {{
       color: var(--muted);
       font-size: 1rem;
       max-width: 68ch;
       margin-bottom: 1.25rem;
-    }
+    }}
 
-    .btn {
+    .btn {{
       display: inline-block;
       background: var(--accent);
       color: #ffffff;
@@ -88,19 +102,19 @@ landing_html = """
       padding: 0.75rem 1.35rem;
       border-radius: 8px;
       transition: background-color 0.15s ease;
-    }
+    }}
 
-    .btn:hover {
+    .btn:hover {{
       background: var(--accent-hover);
-    }
+    }}
 
-    .grid {
+    .grid {{
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 1rem;
-    }
+    }}
 
-    .card {
+    .card {{
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -108,22 +122,22 @@ landing_html = """
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-    }
+    }}
 
-    .card-header {
+    .card-header {{
       display: flex;
       align-items: center;
       justify-content: space-between;
       width: 100%;
       gap: 0.5rem;
       margin-bottom: 0.4rem;
-    }
+    }}
 
-    .card h2 {
+    .card h2 {{
       font-size: 1.08rem;
-    }
+    }}
 
-    .status-soon {
+    .status-soon {{
       font-size: 0.72rem;
       font-weight: 600;
       color: #b45309;
@@ -132,12 +146,12 @@ landing_html = """
       padding: 0.15rem 0.55rem;
       border-radius: 999px;
       white-space: nowrap;
-    }
+    }}
 
-    .card p {
+    .card p {{
       color: var(--muted);
       font-size: 0.93rem;
-    }
+    }}
   </style>
 </head>
 <body>
@@ -149,7 +163,7 @@ landing_html = """
         Automated spreadsheet cleaning, product margin analysis, and two-file M-PESA Paybill
         reconciliation built for businesses and finance teams.
       </p>
-      <a class="btn" href="https://dataklena.onrender.com" target="_top">Open DataKlena App</a>
+      <a class="btn" href="{cta_url}" target="_top">{cta_label}</a>
     </section>
 
     <section class="grid">
@@ -180,6 +194,8 @@ landing_html = """
 </body>
 </html>
 """
+
+components.html(landing_html, height=620, scrolling=True)
 
 def is_authenticated() -> bool:
     return bool(getattr(st.user, "is_logged_in", False))
