@@ -7,8 +7,17 @@ import streamlit as st
 import streamlit.components.v1 as components
 from datetime import datetime, timedelta, timezone
 import streamlit as st
+from pass_store import get_bronze_expiry, init_db, save_pending_checkout
+from mpesa_daraja import send_bronze_stk_push
+from datetime import datetime, timezone
+import streamlit as st
+import streamlit.components.v1 as components
+
+from pass_store import get_bronze_expiry, init_db, save_pending_checkout
+from mpesa_daraja import send_bronze_stk_push
 
 st.set_page_config(page_title="DataKlena Studio", layout="wide")
+     
 
 
 def is_authenticated() -> bool:
@@ -171,6 +180,117 @@ landing_html = """
 </body>
 </html>
 """
+
+def is_authenticated() -> bool:
+    return bool(getattr(st, "user", None) and getattr(st.user, "is_logged_in", False))
+
+
+if not is_authenticated():
+    components.html(landing_html, height=520, scrolling=True)
+    _, center_col, _ = st.columns([1, 2, 1])
+    with center_col:
+        st.button(
+            "Continue with Google",
+            type="primary",
+            on_click=st.login,
+            use_container_width=True,
+        )
+        st.caption("Sign in with your Google account to upload and clean files.")
+    st.stop()
+
+# 5. Next comes init_db(), BRONZE_PASS, normalize_kenya_phone(), render_access_gate()
+init_db()
+...
+
+# ==========================================
+# 3. PASTE THE REST RIGHT HERE (after st.stop())
+# ==========================================
+init_db()
+
+BRONZE_PASS = {
+    "name": "Bronze Daily Pass",
+    "amount_kes": 50,
+    "duration_hours": 24,
+}
+
+
+def normalize_kenya_phone(raw_phone: str) -> str | None:
+    digits = "".join(ch for ch in raw_phone if ch.isdigit())
+    if digits.startswith("0") and len(digits) == 10:
+        return "254" + digits[1:]
+    if digits.startswith("254") and len(digits) == 12:
+        return digits
+    if (digits.startswith("7") or digits.startswith("1")) and len(digits) == 9:
+        return "254" + digits
+    return None
+
+
+def render_access_gate() -> str:
+    """Returns 'bronze' (all services) or 'starter' (KES 0, remove duplicates only)."""
+    email = (getattr(st.user, "email", None) or "guest@example.com").strip().lower()
+    expires_at = get_bronze_expiry(email)
+
+    if expires_at:
+        remaining = expires_at - datetime.now(timezone.utc)
+        hours_left = max(1, int(remaining.total_seconds() // 3600))
+        st.caption(f"Bronze Daily Pass active ({hours_left}h remaining) — All services unlocked")
+        return "bronze"
+
+    mode = st.session_state.get("access_mode", "starter")
+
+    with st.container(border=True):
+        st.subheader("Select Your Plan")
+        col_starter, col_bronze = st.columns(2)
+
+        with col_starter:
+            st.markdown("### Starter Pack — KES 0")
+            st.write("Free tier with **one feature only**: **Remove Duplicates**.")
+            if st.button("Continue with Starter (Free)", use_container_width=True):
+                st.session_state["access_mode"] = "starter"
+                st.rerun()
+
+        with col_bronze:
+            st.markdown("### Bronze Daily Pass — KES 50 / day")
+            st.write("Unlock **all DataKlena Studio services** for **24 hours** via M-PESA.")
+            phone_input = st.text_input("M-PESA Phone Number", placeholder="0712345678")
+            phone_254 = normalize_kenya_phone(phone_input)
+
+            if st.button("Pay KES 50 via M-PESA", type="primary", use_container_width=True):
+                if not phone_254:
+                    st.error("Enter a valid Kenyan mobile number (e.g. 07XX XXX XXX).")
+                else:
+                    mpesa_cfg = st.secrets["mpesa"]
+                    stk_res = send_bronze_stk_push(
+                        consumer_key=mpesa_cfg["consumer_key"],
+                        consumer_secret=mpesa_cfg["consumer_secret"],
+                        shortcode=mpesa_cfg["shortcode"],
+                        passkey=mpesa_cfg["passkey"],
+                        phone_254=phone_254,
+                        callback_url=mpesa_cfg["callback_url"],
+                        user_email=email,
+                        sandbox=bool(mpesa_cfg.get("sandbox", True)),
+                    )
+                    checkout_id = stk_res.get("checkout_request_id")
+                    if checkout_id:
+                        save_pending_checkout(checkout_id, email)
+                        st.session_state["last_checkout_id"] = checkout_id
+                        st.success("M-PESA prompt sent! Complete the PIN on your phone, then click Check Payment.")
+                    else:
+                        st.error("Could not start M-PESA prompt. Check your Daraja settings.")
+
+            if st.session_state.get("last_checkout_id") and st.button(
+                "Check Payment", key="check_bronze_payment", use_container_width=True
+            ):
+                st.rerun()
+
+    return mode
+
+
+# ==========================================
+# 4. CALL IT RIGHT BEFORE YOUR MAIN WORKSPACE
+# ==========================================
+access_mode = render_access_gate()
+st.title("Data Cleaner Studio")
 
 
 
