@@ -206,17 +206,7 @@ components.html(landing_html, height=620, scrolling=True)
 
 
 def is_authenticated() -> bool:
-    return bool(getattr(st.user, "is_logged_in", False))
-
-
-# 1. Block unauthenticated visitors before any UI or uploader renders
-if not is_authenticated():
-    st.title("Sign In Required")
-    st.caption("Please sign in with your Google account to upload and clean files.")
-    st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
-    st.stop()
-
-
+    return bool(getattr(st, "user", None) and getattr(st.user, "is_logged_in", False))
 
 
 if not is_authenticated():
@@ -229,11 +219,11 @@ if not is_authenticated():
             on_click=st.login,
             use_container_width=True,
         )
+        st.caption("Sign in with your Google account to upload and clean files.")
     st.stop()
 
-Everything below only runs when is_authenticated() is True
+# Everything below only runs when is_authenticated() is True
 st.title("Data Cleaner Studio")
-...
 
 
 
