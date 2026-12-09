@@ -231,7 +231,7 @@ if not is_authenticated():
         )
     st.stop()
 
- Everything below only runs when is_authenticated() is True
+Everything below only runs when is_authenticated() is True
 st.title("Data Cleaner Studio")
 ...
 
