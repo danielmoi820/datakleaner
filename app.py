@@ -170,6 +170,16 @@ landing_html = """
 </html>
 """
 
+if not is_authenticated():
+    components.html(landing_html, height=520, scrolling=True)
+    st.button("Continue with Google", type="primary", on_click=st.login, use_container_width=True)
+    st.stop()
+
+# Your logged-in app code continues here
+
+
+
+
 # 1. Show landing page + Google login button for unauthenticated visitors
 if not is_authenticated():
     components.html(landing_html, height=520, scrolling=True)
