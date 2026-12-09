@@ -180,6 +180,7 @@ landing_html = """
 </body>
 </html>
 """
+
 def is_authenticated() -> bool:
     return bool(getattr(st.user, "is_logged_in", False))
 
