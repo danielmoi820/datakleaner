@@ -205,7 +205,21 @@ if not is_authenticated():
 
 
 
+if not is_authenticated():
+    components.html(landing_html, height=520, scrolling=True)
+    _, center_col, _ = st.columns([1, 2, 1])
+    with center_col:
+        st.button(
+            "Continue with Google",
+            type="primary",
+            on_click=st.login,
+            use_container_width=True,
+        )
+    st.stop()
 
+# Everything below only runs when is_authenticated() is True
+st.title("Data Cleaner Studio")
+...
 
 
 
