@@ -186,7 +186,6 @@ if not is_authenticated():
 
 components.html(landing_html, height=620, scrolling=True)
 
-components.html(landing_html, height=620, scrolling=True)
 
 
 
