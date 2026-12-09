@@ -209,6 +209,10 @@ def is_authenticated() -> bool:
     return bool(getattr(st, "user", None) and getattr(st.user, "is_logged_in", False))
 
 
+def is_authenticated() -> bool:
+    return bool(getattr(st, "user", None) and getattr(st.user, "is_logged_in", False))
+
+
 if not is_authenticated():
     components.html(landing_html, height=520, scrolling=True)
     _, center_col, _ = st.columns([1, 2, 1])
@@ -224,7 +228,6 @@ if not is_authenticated():
 
 # Everything below only runs when is_authenticated() is True
 st.title("Data Cleaner Studio")
-
 
 
 def to_snake_case(name: str) -> str:
