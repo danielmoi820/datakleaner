@@ -191,7 +191,7 @@ if not is_authenticated():
     _, center_col, _ = st.columns([1, 2, 1])
     with center_col:
         st.button(
-           "Continue with Google",
+           "Data Klena Login",
             type="primary",
             on_click=st.login,
             use_container_width=True,
@@ -227,7 +227,7 @@ if not is_authenticated():
     st.stop()
 
 # Everything below only runs when is_authenticated() is True
-st.title("Data Cleaner Studio")
+#st.title("Data Cleaner Studio")
 
 
 def to_snake_case(name: str) -> str:
